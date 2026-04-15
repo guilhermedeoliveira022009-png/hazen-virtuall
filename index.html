@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>hazendvxz | Virtual SIM PRO</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root { --primary: #8b5cf6; --secondary: #d946ef; --bg: #030303; --card: #0a0a0c; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--bg); color: #fff; font-family: 'Rajdhani', sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; background-image: radial-gradient(circle at 10% 20%, rgba(139, 92, 246, 0.15) 0%, transparent 40%); }
+        .container { width: 95%; max-width: 420px; background: var(--card); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 35px; padding: 40px 30px; text-align: center; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); position: relative; backdrop-filter: blur(20px); }
+        h1 { font-family: 'Orbitron', sans-serif; font-size: 32px; background: linear-gradient(to right, #fff, var(--primary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 10px rgba(139, 92, 246, 0.4)); margin-bottom: 5px; }
+        .sub-header { font-size: 11px; color: #555; text-transform: uppercase; letter-spacing: 5px; margin-bottom: 35px; }
+        .btn-main { width: 100%; padding: 20px; border: none; border-radius: 20px; background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); color: white; font-weight: 800; cursor: pointer; text-transform: uppercase; letter-spacing: 2px; }
+        .panel { background: #000; border-radius: 22px; padding: 25px; margin-top: 25px; border: 1px solid rgba(255,255,255,0.05); display: none; }
+        .label { font-size: 10px; color: var(--primary); font-weight: 700; text-transform: uppercase; margin-bottom: 12px; }
+        .num-display { font-family: 'Orbitron', sans-serif; font-size: 26px; font-weight: 700; }
+        .sms-box { margin-top: 20px; border-radius: 22px; padding: 30px; background: rgba(139, 92, 246, 0.03); border: 1px dashed rgba(139, 92, 246, 0.2); display: none; }
+        .scan-line { width: 100%; height: 2px; background: #111; margin: 20px 0; overflow: hidden; position: relative; }
+        .scan-progress { width: 30%; height: 100%; background: var(--primary); position: absolute; animation: scanning 2s infinite ease-in-out; }
+        @keyframes scanning { 0% { left: -30%; } 100% { left: 100%; } }
+        .code-display { font-family: 'Orbitron', sans-serif; font-size: 50px; font-weight: 900; letter-spacing: 12px; text-shadow: 0 0 20px var(--primary); }
+        .support-btn { margin-top: 35px; display: inline-flex; align-items: center; gap: 8px; color: #444; font-size: 12px; text-decoration: none; border: 1px solid #111; padding: 8px 15px; border-radius: 12px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>hazendvxz</h1>
+        <div class="sub-header">Virtual Intelligence</div>
+        <button id="btn-gerar" onclick="obterNumero()" class="btn-main">Iniciar Requisição</button>
+        <div id="painel-numero" class="panel">
+            <div class="label">Conexão Estabelecida</div>
+            <div id="texto-numero" class="num-display"></div>
+        </div>
+        <div id="painel-sms" class="sms-box">
+            <div id="aguardando">
+                <div class="label">Interceptando Sinal</div>
+                <div class="scan-line"><div class="scan-progress"></div></div>
+            </div>
+            <div id="resultado-sms" style="display: none;">
+                <div class="label" style="color: #22c55e;">Acesso Confirmado</div>
+                <div id="codigo-recebido" class="code-display"></div>
+            </div>
+        </div>
+        <a href="mailto:suporthazen1@gmail.com" class="support-btn">✉️ Suporte</a>
+    </div>
+
+    <script>
+        const KEY = '44BfdB0Bc62ce8082994ccd65B19B4B0';
+        // USANDO PROXY PARA EVITAR ERRO DE REDE
+        const PROXY = 'https://corsproxy.io?';
+        const URL_BASE = 'https://hero-sms.com';
+
+        async function obterNumero() {
+            const btn = document.getElementById('btn-gerar');
+            btn.innerText = "CONECTANDO...";
+            btn.disabled = true;
+
+            try {
+                const res = await fetch(`${PROXY}${encodeURIComponent(URL_BASE + '?api_key=' + KEY + '&action=getNumber&service=wa&country=13')}`);
+                const data = await res.text();
+
+                if (data.includes('ACCESS_NUMBER')) {
+                    const [status, id, numero] = data.split(':');
+                    document.getElementById('painel-numero').style.display = 'block';
+                    document.getElementById('texto-numero').innerText = '+' + numero;
+                    btn.innerText = "ATIVO";
+                    verificarSMS(id);
+                } else {
+                    alert("Atenção: " + data + "\n\nVerifique se você tem SALDO no HeroSMS.");
+                    btn.innerText = "TENTAR NOVAMENTE"; btn.disabled = false;
+                }
+            } catch (e) { alert("Erro de Rede. Tente novamente."); btn.disabled = false; }
+        }
+
+        async function verificarSMS(id) {
+            document.getElementById('painel-sms').style.display = 'block';
+            const checar = setInterval(async () => {
+                const res = await fetch(`${PROXY}${encodeURIComponent(URL_BASE + '?api_key=' + KEY + '&action=getStatus&id=' + id)}`);
+                const status = await res.text();
+                if (status.includes('STATUS_OK')) {
+                    const code = status.split(':');
+                    document.getElementById('aguardando').style.display = 'none';
+                    document.getElementById('resultado-sms').style.display = 'block';
+                    document.getElementById('codigo-recebido').innerText = code[1];
+                    clearInterval(checar);
+                }
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
